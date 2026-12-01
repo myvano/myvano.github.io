@@ -1,0 +1,19 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pedra, papel e tesoura</title><style>
+*{box-sizing:border-box}body{margin:auto;max-width:830px;padding:20px;font:18px/1.5 system-ui;color:#213427;background:#f5f8f4}h1,h2{line-height:1.15}section{background:white;padding:20px;margin:18px 0;border:1px solid #c6d6c8;border-radius:10px}button,select{font:inherit;padding:8px;color:inherit}button{cursor:pointer}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:300px;margin:14px 0}#grid button{aspect-ratio:1;background:#edf5ec;border:1px solid #55745a;font-weight:700;font-size:1.7em}small{color:#465b4a}li{margin:.6em 0}h1{border-left:8px solid #32a041;padding-left:14px}
+h2{color:#195d2c}button,select{border:1px solid #55745a;border-radius:5px;background:white}
+#one,#two{background:#195d2c;color:white}
+button:focus-visible,select:focus-visible{outline:3px solid #c8191e;outline-offset:3px}
+#grid button[aria-label$=" X"]{background:#195d2c;color:white}
+#grid button[aria-label$=" O"]{background:#c8191e;color:white}
+[role=status]{border-left:4px solid #32a041;padding-left:10px;font-weight:600}
+@media print{button,select,#grid,.play{display:none}body{background:white;font-size:12pt}section{break-inside:avoid}}
+</style><h1>Pedra, papel e tesoura</h1><section><p>Pedra vence tesoura, tesoura vence papel e papel vence pedra. Escolhas iguais empatam. Cada vitória soma um ponto ao vencedor. Empates preservam o placar.</p><label>Versão <select id="v"><option>A</option><option>B</option></select></label> <label>Computador <select id="cpu"><option>Aleatório</option><option>Pedra</option><option>Papel</option><option>Tesoura</option></select></label><h2>Sua jogada</h2><div id="moves"></div><p id="result" role="status"></p><p id="score"></p><button id="reset">Zerar partida</button></section><script>
+const get=id=>document.getElementById(id), choices=['Pedra','Papel','Tesoura'];
+let you,other;
+function outcome(a,b,version){if(a===b)return 'Empate';if(version==='A'&&a==='Papel'&&b==='Pedra')return 'Computador venceu';return (choices.indexOf(a)-choices.indexOf(b)+3)%3===1?'Você venceu':'Computador venceu'}
+function display(){get('score').textContent='Você '+you+' × '+other+' Computador'}
+function reset(){you=other=0;get('result').textContent='Escolha sua jogada.';display()}
+function play(a){const b=get('cpu').value==='Aleatório'?choices[Math.floor(Math.random()*3)]:get('cpu').value;const r=outcome(a,b,get('v').value);if(r==='Você venceu')you++;if(r==='Computador venceu')other++;get('result').textContent=a+' × '+b+' • '+r;display()}
+for(const a of choices){const btn=document.createElement('button');btn.textContent=a;btn.onclick=()=>play(a);get('moves').append(btn)}
+get('reset').onclick=get('v').onchange=reset;reset();
+</script></html>
