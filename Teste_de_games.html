@@ -1,0 +1,39 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teste de games • Laboratório</title><style>
+*{box-sizing:border-box}body{margin:auto;max-width:830px;padding:20px;font:18px/1.5 system-ui;color:#213427;background:#f5f8f4}h1,h2{line-height:1.15}section{background:white;padding:20px;margin:18px 0;border:1px solid #c6d6c8;border-radius:10px}button,select{font:inherit;padding:8px;color:inherit}button{cursor:pointer}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:300px;margin:14px 0}#grid button{aspect-ratio:1;background:#edf5ec;border:1px solid #55745a;font-weight:700;font-size:1.7em}small{color:#465b4a}li{margin:.6em 0}h1{border-left:8px solid #32a041;padding-left:14px}
+h2{color:#195d2c}button,select{border:1px solid #55745a;border-radius:5px;background:white}
+#one,#two{background:#195d2c;color:white}
+button:focus-visible,select:focus-visible{outline:3px solid #c8191e;outline-offset:3px}
+#grid button[aria-label$=" X"]{background:#195d2c;color:white}
+#grid button[aria-label$=" O"]{background:#c8191e;color:white}
+[role=status]{border-left:4px solid #32a041;padding-left:10px;font-weight:600}
+@media print{button,select,#grid,.play{display:none}body{background:white;font-size:12pt}section{break-inside:avoid}}
+.card{display:inline-block;padding:.55em .65em;margin:4px;border:1px solid #55745a;border-radius:8px;background:white;font-size:1.5em;font-weight:700}button:disabled{opacity:.55}</style><h1>Teste de games</h1><p>Escolha as entradas, registre o resultado esperado e só então faça a jogada.</p>
+<section><h2>Jogo da velha</h2><p>Dois jogadores alternam X e O. Vence quem alinhar três símbolos na horizontal, vertical ou diagonal. Casas numeradas de 1 a 9, da esquerda para a direita.</p><label>Versão <select id="version"><option value="a">A</option><option value="b">B</option></select></label><div id="grid"></div><p id="status" role="status"></p><button id="restart">Reiniciar partida</button></section>
+<section><h2>Jogo da Forca</h2><p>Descubra a fruta de seis letras. Cada acerto revela todas as ocorrências da letra. Cada letra errada custa uma tentativa. Repetir um palpite preserva a palavra e as tentativas.</p><p id="word" aria-label="Palavra" style="font: bold 2em monospace"></p><p id="tries"></p><div id="letters" aria-label="Letras" style="display:flex;flex-wrap:wrap;gap:5px;max-width:560px"></div><p id="feedback" role="status"></p><button id="resetWord">Reiniciar demonstração</button></section><script>
+const el=id=>document.getElementById(id);
+const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let board,turn,done,total,player;
+function start(){board=Array(9).fill('');turn='X';done=false;el('grid').replaceChildren();board.forEach((_,i)=>{const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label','Casa '+(i+1)+' vazia');b.onclick=()=>move(i,b);el('grid').append(b)});el('status').textContent='Vez de X.'}
+function move(i,b){if(done)return;if(board[i]){el('status').textContent='Casa ocupada. Vez de '+turn+'.';return}board[i]=turn;b.textContent=turn;b.setAttribute('aria-label','Casa '+(i+1)+', '+turn);const lines=el('version').value==='a'?wins.slice(0,7):wins;if(lines.some(line=>line.every(k=>board[k]===turn))){done=true;el('status').textContent='Vitória de '+turn+'.'}else if(board.every(Boolean)){done=true;el('status').textContent='Empate.'}else{turn=turn==='X'?'O':'X';el('status').textContent='Vez de '+turn+'.'}}
+el('restart').onclick=start;el('version').onchange=start;start();
+
+const secret='BANANA', guessed=new Set(); let tries,finished;
+function draw(message){
+ const shown=[...secret].map(c=>guessed.has(c)?c:'_');
+ finished=tries===0||!shown.includes('_');
+ el('word').textContent=shown.join(' ');
+ el('tries').textContent='Tentativas restantes: '+tries;
+ el('feedback').textContent=tries===0?'Fim de jogo. A palavra era '+secret+'.':finished?'Você descobriu a palavra!':message;
+ for(const b of el('letters').children){b.disabled=finished;b.style.background=guessed.has(b.textContent)?'#e2eee3':'white'}
+}
+function guess(c){
+ if(finished)return;
+ if(guessed.has(c)){draw('Você já tentou essa letra.');return}
+ guessed.add(c);
+ if(!secret.includes(c))tries--;
+ draw(secret.includes(c)?'Letra encontrada.':'Essa letra não aparece na palavra.');
+}
+function resetWord(){guessed.clear();tries=6;draw('Escolha uma letra.')}
+for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){const b=document.createElement('button');b.textContent=c;b.onclick=()=>guess(c);el('letters').append(b)}
+el('resetWord').onclick=resetWord;resetWord();
+</script></html>
